@@ -1,0 +1,39 @@
+{
+  "name": "two-tab-undo",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "description": "An issue list where undo in one browser tab takes back only its own change and keeps the other tab's work.",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "vite --port 8972",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --port 8973 --strictPort --host 127.0.0.1",
+    "test": "vitest run",
+    "e2e": "playwright test",
+    "check": "npm run build && npm test && npm run e2e"
+  },
+  "dependencies": {
+    "dexie": "4.4.7",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "zustand": "5.1.1"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.66.1",
+    "@tailwindcss/vite": "4.3.5",
+    "@types/node": "26.6.12",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.4.0",
+    "fast-check": "5.0.1",
+    "tailwindcss": "4.3.5",
+    "typescript": "7.1.2",
+    "vite": "8.4.6",
+    "vitest": "5.1.2"
+  }
+}

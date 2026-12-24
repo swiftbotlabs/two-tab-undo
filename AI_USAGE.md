@@ -1,0 +1,11 @@
+# AI usage
+
+Tool: Claude Code (Anthropic). It wrote the design, the code, the tests and these texts, inside goals and quality rules set by Swift Bot Labs. No part of the code was written by hand.
+
+What the work showed, and what changed because of it:
+
+- **A gap in our own plan.** The first undo rule restored a field only if it still carried the undone command's stamp. While writing the core we saw that a later undo in the other tab could bring the undone value back. The covering command is now re-pointed, and a test proves that the old rule fails.
+- **Enter pressed twice.** Saving a title with Enter moved the focus to the title button, and the same key press then opened the field again. The keyboard test in two real tabs found it.
+- **A lost rename.** Starting a rename on another row moved the focus to that row's checkbox, which closed the text field before anything was typed. The page's own check reported "1 of 4 checks failed".
+
+Checked by running: the type checker, Vitest with fast-check, Playwright with two real pages, and axe.

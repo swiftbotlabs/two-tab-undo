@@ -1,0 +1,42 @@
+@import 'tailwindcss';
+
+@font-face { font-family: Geist; src: url('/fonts/geist-sans-latin-400-normal.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: Geist; src: url('/fonts/geist-sans-latin-500-normal.woff2') format('woff2'); font-weight: 500; font-display: swap; }
+@font-face { font-family: Geist; src: url('/fonts/geist-sans-latin-600-normal.woff2') format('woff2'); font-weight: 600; font-display: swap; }
+@font-face { font-family: 'Geist Mono'; src: url('/fonts/geist-mono-latin-500-normal.woff2') format('woff2'); font-weight: 500; font-display: swap; }
+
+@theme {
+  --font-sans: Geist, system-ui, sans-serif;
+  --font-mono: 'Geist Mono', ui-monospace, monospace;
+  --color-ink: #15181d;
+  --color-mut: #59606b;
+  --color-line: #d9dde3;
+  --color-soft: #f4f5f7;
+  --color-panel: #ffffff;
+  --color-a: #c4361a;
+  --color-a-soft: #fdeee9;
+  --color-b: #1d56c9;
+  --color-b-soft: #e9f0fd;
+  --color-c: #7a3fb0;
+  --color-c-soft: #f3ebfb;
+  --color-ok: #17733f;
+  --color-ok-soft: #e6f5ec;
+  --color-warn: #8a5300;
+  --color-warn-soft: #fdf1dc;
+  --radius-control: 6px;
+  --radius-card: 10px;
+  --animate-flash: flash 1.1s ease-out;
+  --animate-rise: rise 0.16s ease-out;
+  @keyframes flash { from { opacity: 1; } to { opacity: 0; } }
+  @keyframes rise { from { opacity: 0; transform: translateY(4px); } }
+}
+
+@layer base {
+  html { -webkit-text-size-adjust: 100%; }
+  body { @apply bg-soft text-ink font-sans antialiased; }
+  button { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--color-b); outline-offset: 2px; border-radius: 4px; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  }
+}
