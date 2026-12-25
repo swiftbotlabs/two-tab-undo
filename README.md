@@ -22,7 +22,9 @@ Three issues start in Todo, and two tabs show them.
 
 Tab A says: "2 of 3 restored. ENG-42 was changed in another tab."
 
-The button on the page plays this in two tabs side by side and then reads both screens. "Open a real third tab" lets you do the same by hand.
+The button on the page plays this in two tabs side by side and then reads both screens. "Open a real third tab" lets you do the same by hand. Any tab has its own address: `tab/?name=A`, `tab/?name=B`, and so on.
+
+Without JavaScript the page still shows the three steps and the result.
 
 ## How it works
 
@@ -45,7 +47,7 @@ npm run build
 npm run e2e      # two real pages in Chrome; needs an installed Chrome
 ```
 
-The browser tests play the table above by keyboard in two real pages, undo in the other order, refresh in the middle, make a save fail and retry it, and check the page with axe at 1280, 768, 390 and 360 px. Any console error or sideways scroll fails the run. To test a deployed copy: `URL=https://two-tab-undo.swiftbotlab.workers.dev/ npm run e2e`.
+The browser tests play the table above by keyboard in two real pages, undo in the other order, refresh in the middle, make a save fail and retry it, turn JavaScript off, and check the page with axe at 1280, 768, 390 and 360 px. Any console error or sideways scroll fails the run. To test a deployed copy: `URL=https://two-tab-undo.swiftbotlab.workers.dev/ npm run e2e`.
 
 ## Limits
 
@@ -61,7 +63,9 @@ The browser tests play the table above by keyboard in two real pages, undo in th
 | `src/db.ts` | IndexedDB tables and transactions (Dexie) |
 | `src/store.ts` | What one tab keeps in memory (Zustand), and the sync between tabs |
 | `src/List.tsx` | The issue list with its keys |
-| `src/Page.tsx`, `src/remote.ts` | The test page and how it drives the two tabs |
+| `index.html`, `src/main.tsx`, `src/Page.tsx` | The test page |
+| `tab/index.html`, `src/tab.tsx` | One tab, alone or inside the test page |
+| `src/remote.ts` | How the test page drives the two tabs and reads their screens |
 | `src/random.ts` | Random histories and the check they must pass |
 | `test/`, `e2e/` | Vitest with fast-check, and Playwright |
 
