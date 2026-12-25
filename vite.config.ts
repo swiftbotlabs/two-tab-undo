@@ -14,6 +14,6 @@ const headers = Object.fromEntries(
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   preview: { headers },
-  build: { target: 'es2022', modulePreload: { polyfill: false } },
+  build: { target: 'es2022', modulePreload: { polyfill: false }, rollupOptions: { input: ['index.html', 'tab/index.html'] } },
   test: { include: ['test/**/*.test.ts'] },
 });

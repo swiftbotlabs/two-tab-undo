@@ -43,7 +43,7 @@ export const useStore = create<State>()(() => ({
 const { setState: set, getState: get } = useStore;
 
 /** The letter comes from the address, the rest is random and survives a refresh. */
-export const letter = (new URLSearchParams(location.search).get('tab') ?? '').replace(/[^A-Z]/g, '').slice(0, 1);
+export const letter = (new URLSearchParams(location.search).get('name') ?? '').replace(/[^A-Z]/g, '').slice(0, 1) || 'C';
 const tab = `${letter}-${tabSuffix()}`;
 
 function tabSuffix(): string {
@@ -147,10 +147,12 @@ export async function retry(): Promise<void> {
   }
 }
 
+let emptyUndos = 0;
 export async function undoLast(): Promise<void> {
   try {
     const r = await saveUndo(tab);
-    if (!r) return say('Nothing left to undo in this tab.');
+    if (!r) return say(emptyUndos++ ? "Still nothing. The other tab's work is not yours to undo." : 'Nothing left to undo in this tab.');
+    emptyUndos = 0;
     take(r.issues);
     if (r.restored.length) tell({ kind: 'changed', ids: r.restored });
     say(undoMessage(r.restored, r.kept));

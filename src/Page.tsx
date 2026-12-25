@@ -74,7 +74,7 @@ export function Page() {
         <div className="mt-4 flex flex-wrap items-center gap-2 sm:mt-5">
           <button type="button" className={button.main} disabled={running} onClick={() => void run()}>{running ? 'Running' : phase.at === 'done' ? 'Run it again' : 'Run the test'}</button>
           <button type="button" className={button.quiet} disabled={running} onClick={() => void startOver()}>Reset</button>
-          <a href="?tab=C" target="_blank" rel="noopener" className="inline-flex min-h-11 items-center text-[15px] underline decoration-line decoration-2 underline-offset-4 hover:decoration-mut sm:px-2">Open a real third tab</a>
+          <a href="tab/?name=C" target="_blank" rel="noopener" className="inline-flex min-h-11 items-center text-[15px] underline decoration-line decoration-2 underline-offset-4 hover:decoration-mut sm:px-2">Open a real third tab</a>
         </div>
 
         <ol className="mt-4 grid gap-1 text-[14px] leading-5 sm:mt-6 sm:grid-cols-3 sm:gap-4">
@@ -107,7 +107,7 @@ function Tab({ name, frame }: { name: 'A' | 'B'; frame: React.RefObject<HTMLIFra
   return (
     <section className={`overflow-hidden rounded-card border bg-panel ${name === 'A' ? 'border-a/45' : 'border-b/45'}`}>
       <h2 className={`px-3.5 py-1.5 text-[13.5px] font-semibold ${name === 'A' ? 'bg-a-soft text-a' : 'bg-b-soft text-b'}`}>Tab {name}</h2>
-      <iframe ref={frame} src={`?tab=${name}`} title={`Tab ${name}`} className="block h-[230px] w-full" />
+      <iframe ref={frame} src={`tab/?name=${name}`} title={`Tab ${name}`} className="block h-[230px] w-full" />
     </section>
   );
 }
