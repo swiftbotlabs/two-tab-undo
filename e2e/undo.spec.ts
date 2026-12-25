@@ -20,8 +20,8 @@ const AFTER = ['ENG-40 | Search forgets the last filter | Todo', 'ENG-41 | Login
 
 async function twoTabs(first: Page): Promise<[Page, Page]> {
   const second = await first.context().newPage();
-  await first.goto('?tab=A');
-  await second.goto('?tab=B');
+  await first.goto('tab/?name=A');
+  await second.goto('tab/?name=B');
   for (const p of [first, second]) await expect.poll(() => rows(p)).toEqual(START);
   return [first, second];
 }
@@ -77,10 +77,12 @@ test('issues and undo history survive a refresh', async ({ page }) => {
   for (const p of [a, b]) await expect.poll(() => rows(p)).toEqual(START);
   await a.keyboard.press('ControlOrMeta+z');
   await expect(a.locator('[data-toast]')).toHaveText('Nothing left to undo in this tab.');
+  await a.keyboard.press('ControlOrMeta+z');
+  await expect(a.locator('[data-toast]')).toHaveText("Still nothing. The other tab's work is not yours to undo.");
 });
 
 test('a write that fails says "Not saved" and can be retried', async ({ page }) => {
-  await page.goto('?tab=A');
+  await page.goto('tab/?name=A');
   await expect.poll(() => rows(page)).toEqual(START);
   await page.evaluate(() => {
     const put = IDBObjectStore.prototype.put;
@@ -101,7 +103,7 @@ test('a write that fails says "Not saved" and can be retried', async ({ page }) 
 });
 
 test('keys belong to the text while a title is typed', async ({ page }) => {
-  await page.goto('?tab=A');
+  await page.goto('tab/?name=A');
   await expect.poll(() => rows(page)).toEqual(START);
   await page.keyboard.press('r');
   await page.keyboard.press('End');
@@ -119,7 +121,7 @@ test('keys belong to the text while a title is typed', async ({ page }) => {
 });
 
 test('mouse only, in one tab', async ({ page }) => {
-  await page.goto('?tab=A');
+  await page.goto('tab/?name=A');
   await page.getByRole('checkbox', { name: 'Select ENG-41' }).click();
   await page.getByRole('checkbox', { name: 'Select ENG-42' }).click();
   await page.getByRole('button', { name: 'Set status' }).click();
@@ -177,4 +179,27 @@ test('the check can fail: a wrong status in one tab is shown as "No"', async ({ 
   }));
   await expect(page.getByRole('heading', { name: '1 of 4 checks failed' })).toBeVisible({ timeout: 30_000 });
   await expect(page.getByText('✗ No')).toHaveCount(1);
+});
+
+test('without JavaScript the page still says what it proves', async ({ browser }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  const page = await context.newPage();
+  await page.goto(process.env['URL'] ?? 'http://127.0.0.1:8973/');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText("Undo that keeps the other tab's work");
+  // A text selector skips noscript, so this one asks for the paragraph itself.
+  const result = page.locator('noscript p').first();
+  await expect(result).toBeVisible();
+  await expect(result).toContainText('2 of 3 restored. ENG-42 was changed in another tab.');
+  await context.close();
+});
+
+test('the first screen does not move when the script takes over', async ({ page }) => {
+  await page.goto('');
+  await expect(page.getByRole('button', { name: 'Run the test' })).toBeVisible();
+  const shift = await page.evaluate(() => new Promise<number>((done) => {
+    let sum = 0;
+    new PerformanceObserver((list) => { for (const e of list.getEntries()) sum += (e as PerformanceEntry & { value: number }).value; }).observe({ type: 'layout-shift', buffered: true });
+    setTimeout(() => done(sum), 800);
+  }));
+  expect(shift).toBeLessThan(0.02);
 });

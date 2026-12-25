@@ -8,21 +8,28 @@
 <meta name="theme-color" content="#f4f5f7">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="preload" href="/fonts/geist-sans-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/geist-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 </head>
 <body>
-<div id="root">
-<main class="mx-auto max-w-[1072px] space-y-3 px-6 py-8 text-[16px] leading-[1.5]">
-<h1 class="text-[28px] leading-[1.1] font-semibold">Undo that keeps the other tab's work</h1>
-<p>Two tabs change the same three issues. Then one of them presses undo. Only its own change should go back.</p>
+<div id="root"><!-- the first screen, so the page does not wait for the script; React draws the same thing over it -->
+<div class="mx-auto max-w-[1120px] px-4 pt-5 pb-10 sm:px-6 sm:pt-8">
+<main>
+<h1 class="max-w-[20ch] text-[28px] leading-[1.1] font-semibold tracking-[-0.025em] text-balance sm:max-w-none sm:text-[40px]">Undo that keeps the other tab's work</h1>
+<p class="mt-2.5 max-w-[62ch] text-[15.5px] leading-[1.5] text-mut sm:mt-3 sm:text-[17px]">Two tabs change the same three issues. Then one of them presses undo. Only its own change should go back.</p>
+<noscript>
+<div class="mt-5 space-y-3 text-[15.5px] leading-[1.5]">
 <ol class="list-decimal pl-5">
 <li>Tab A selects ENG-40, ENG-41 and ENG-42 and sets them to Done.</li>
 <li>Tab B renames ENG-41 and moves ENG-42 to In Review.</li>
 <li>Tab A presses undo.</li>
 </ol>
 <p>After the undo, ENG-40 is Todo, ENG-41 is Todo and keeps its new title, and ENG-42 stays In Review. Tab A says: "2 of 3 restored. ENG-42 was changed in another tab."</p>
-<p>The page runs this test live in two tabs side by side. It needs JavaScript.</p>
-<p>Round 1 proof of one idea in our Clone Hackathon plan. Not a finale build. <a href="https://github.com/swiftbotlabs/two-tab-undo">Code and tests</a>. <a href="plan.pdf">The plan (PDF)</a>.</p>
+<p>The page runs this test live in two tabs side by side. That part needs JavaScript.</p>
+<p>Round 1 proof of one idea in our Clone Hackathon plan. Not a finale build. <a class="underline" href="https://github.com/swiftbotlabs/two-tab-undo">Code and tests</a>. <a class="underline" href="plan.pdf">The plan (PDF)</a>.</p>
+</div>
+</noscript>
 </main>
+</div>
 </div>
 <script type="module" src="/src/main.tsx"></script>
 </body>
