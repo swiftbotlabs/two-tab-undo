@@ -64,6 +64,7 @@ const CLEAN = { selected: new Set<string>(), cursor: 0, toast: null, unsaved: nu
 type News = { kind: 'changed'; ids: string[] } | { kind: 'reset' };
 const channel = new BroadcastChannel('two-tab-undo');
 const tell = (news: News): void => channel.postMessage(news);
+const changed = (ids: string[]): void => tell({ kind: 'changed', ids });
 
 /** Takes rows into memory unless memory already holds something newer. */
 function take(rows: readonly Issue[]): void {
@@ -112,7 +113,7 @@ const describe = (edits: readonly Edit[]): string => {
   return first.field === 'status' ? `${what} set to ${first.value}.` : `${what} renamed.`;
 };
 
-/** Screen first, then storage, then the other tabs. */
+/** Screen first, then storage. The other tabs hear of it from inside the save, see `Tell`. */
 export async function edit(edits: Edit[]): Promise<void> {
   const before = get().issues;
   const real = edits.filter((e) => before.find((i) => i.id === e.issueId)?.[e.field] !== e.value);
@@ -123,9 +124,8 @@ export async function edit(edits: Edit[]): Promise<void> {
     ),
   });
   try {
-    take(await saveEdits(real, tab));
+    take(await saveEdits(real, tab, changed));
     set({ unsaved: null });
-    tell({ kind: 'changed', ids: real.map((e) => e.issueId) });
     say(describe(real), true);
   } catch {
     clearTimeout(toastTimer);
@@ -140,9 +140,8 @@ export async function retry(): Promise<void> {
   if (!unsaved || retrying) return;
   retrying = true;
   try {
-    take(await saveEdits(unsaved, tab));
+    take(await saveEdits(unsaved, tab, changed));
     set({ unsaved: null });
-    tell({ kind: 'changed', ids: unsaved.map((e) => e.issueId) });
     say('Saved.');   // no Undo button here: it would stand where Retry was, and a double click would take the change back
   } catch {
     set({ unsaved: [...unsaved] });
@@ -154,11 +153,10 @@ export async function retry(): Promise<void> {
 let emptyUndos = 0;
 export async function undoLast(): Promise<void> {
   try {
-    const r = await saveUndo(tab);
+    const r = await saveUndo(tab, changed);
     if (!r) return say(emptyUndos++ ? "Still nothing. The other tab's work is not yours to undo." : 'Nothing left to undo in this tab.');
     emptyUndos = 0;
     take(r.issues);
-    if (r.restored.length) tell({ kind: 'changed', ids: r.restored });
     say(undoMessage(r.restored, r.kept));
   } catch {
     say('Undo could not be saved. Nothing was changed.');
@@ -166,10 +164,9 @@ export async function undoLast(): Promise<void> {
 }
 
 export async function reset(): Promise<void> {
-  const issues = await saveReset();
+  const issues = await saveReset(() => tell({ kind: 'reset' }));
   clearTimeout(toastTimer);
   set({ issues, ...CLEAN });
-  tell({ kind: 'reset' });
 }
 
 export function setStatus(status: Status): Promise<void> {
