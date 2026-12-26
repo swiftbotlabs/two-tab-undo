@@ -82,23 +82,48 @@ test('issues and undo history survive a refresh', async ({ page }) => {
   await expect(a.locator('[data-toast]')).toHaveText("Still nothing. The other tab's work is not yours to undo.");
 });
 
+/** From now on every write in this page fails, until `heal`. */
+const breakStorage = (page: Page) => page.evaluate(() => {
+  const put = IDBObjectStore.prototype.put;
+  const w = Object.assign(window, { tries: 0, heal: () => { IDBObjectStore.prototype.put = put; } });
+  IDBObjectStore.prototype.put = function () { w.tries++; throw new DOMException('disk full', 'QuotaExceededError'); };
+});
+const heal = (page: Page) => page.evaluate(() => (window as unknown as { heal: () => void }).heal());
+const tries = (page: Page) => page.evaluate(() => (window as unknown as { tries: number }).tries);
+
 test('a write that fails says "Not saved" and can be retried', async ({ page }) => {
   await page.goto('tab/?name=A');
   await expect.poll(() => rows(page)).toEqual(START);
-  await page.evaluate(() => {
-    const put = IDBObjectStore.prototype.put;
-    IDBObjectStore.prototype.put = function () { throw new DOMException('disk full', 'QuotaExceededError'); };
-    Object.assign(window, { heal: () => { IDBObjectStore.prototype.put = put; } });
-  });
+  await breakStorage(page);
   await page.keyboard.press('s');
   await page.keyboard.press('4');
   await expect(page.getByRole('status')).toContainText('Not saved');
   await expect(page.locator('[data-issue="ENG-40"]')).toContainText('Not saved');
+  const before = await tries(page);
   await page.getByRole('button', { name: 'Retry' }).click();
+  await expect.poll(() => tries(page)).toBeGreaterThan(before);   // storage must not heal while this retry still runs
   await expect(page.getByRole('status')).toContainText('Not saved');
-  await page.evaluate(() => (window as unknown as { heal: () => void }).heal());
+  await heal(page);
   await page.getByRole('button', { name: 'Retry' }).click();
   await expect(page.getByRole('status')).toContainText('Saved.');
+  await page.evaluate(() => document.fonts.ready.then(() => undefined));
+  await page.reload();
+  await expect.poll(async () => (await rows(page))[0]).toContain('Done');
+});
+
+test('a double click on Retry saves the change and does not undo it', async ({ page }) => {
+  await page.goto('tab/?name=A');
+  await expect.poll(() => rows(page)).toEqual(START);
+  await breakStorage(page);
+  await page.keyboard.press('s');
+  await page.keyboard.press('4');
+  const box = await page.getByRole('button', { name: 'Retry' }).boundingBox();
+  if (!box) throw new Error('no Retry button');
+  await heal(page);
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  await expect(page.getByRole('status')).toContainText('Saved.');
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  await page.waitForTimeout(300);
   await page.evaluate(() => document.fonts.ready.then(() => undefined));
   await page.reload();
   await expect.poll(async () => (await rows(page))[0]).toContain('Done');

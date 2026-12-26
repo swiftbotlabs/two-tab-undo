@@ -133,17 +133,21 @@ export async function edit(edits: Edit[]): Promise<void> {
   }
 }
 
+let retrying = false;
 /** Reads what is stored and tries the lost edits again on top of it. */
 export async function retry(): Promise<void> {
   const { unsaved } = get();
-  if (!unsaved) return;
+  if (!unsaved || retrying) return;
+  retrying = true;
   try {
     take(await saveEdits(unsaved, tab));
     set({ unsaved: null });
     tell({ kind: 'changed', ids: unsaved.map((e) => e.issueId) });
-    say('Saved.', true);
+    say('Saved.');   // no Undo button here: it would stand where Retry was, and a double click would take the change back
   } catch {
     set({ unsaved: [...unsaved] });
+  } finally {
+    retrying = false;
   }
 }
 
