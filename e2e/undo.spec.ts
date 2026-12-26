@@ -71,6 +71,7 @@ test('issues and undo history survive a refresh', async ({ page }) => {
   await a.keyboard.press('s');
   await a.keyboard.press('4');
   await expect.poll(async () => (await rows(b))[0]).toContain('Done');
+  await a.evaluate(() => document.fonts.ready.then(() => undefined));   // a reload during a font download would count as a failed request
   await a.reload();
   await expect.poll(async () => (await rows(a))[0]).toContain('Done');
   await a.keyboard.press('ControlOrMeta+z');
@@ -98,6 +99,7 @@ test('a write that fails says "Not saved" and can be retried', async ({ page }) 
   await page.evaluate(() => (window as unknown as { heal: () => void }).heal());
   await page.getByRole('button', { name: 'Retry' }).click();
   await expect(page.getByRole('status')).toContainText('Saved.');
+  await page.evaluate(() => document.fonts.ready.then(() => undefined));
   await page.reload();
   await expect.poll(async () => (await rows(page))[0]).toContain('Done');
 });
@@ -153,6 +155,16 @@ for (const [width, height] of [[1280, 800], [768, 1024], [390, 844], [360, 740]]
   });
 }
 
+test('both pages say that this is an educational Clone Hackathon build', async ({ page }) => {
+  for (const path of ['', 'tab/?name=C']) {
+    await page.setViewportSize({ width: 360, height: 740 });
+    await page.goto(path);
+    await expect(page.locator('[data-issue]').or(page.getByRole('button', { name: 'Run the test' })).first()).toBeVisible();
+    await expect(page.locator('[data-label]')).toHaveText('Clone Hackathon build, educational');
+    await expect(page.locator('[data-label]')).toBeInViewport({ ratio: 1 });
+  }
+});
+
 test('with reduced motion the test still runs', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('');
@@ -186,6 +198,7 @@ test('without JavaScript the page still says what it proves', async ({ browser }
   const page = await context.newPage();
   await page.goto(process.env['URL'] ?? 'http://127.0.0.1:8973/');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText("Undo that keeps the other tab's work");
+  await expect(page.locator('[data-label]')).toHaveText('Clone Hackathon build, educational');
   // A text selector skips noscript, so this one asks for the paragraph itself.
   const result = page.locator('noscript p').first();
   await expect(result).toBeVisible();

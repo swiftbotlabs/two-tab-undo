@@ -2,7 +2,12 @@
 
 An issue list where undo in one browser tab takes back only its own change and keeps the other tab's work.
 
+**Clone Hackathon build, educational.**
+
 Live: https://two-tab-undo.swiftbotlab.workers.dev
+
+The test on video, one minute: https://two-tab-undo.swiftbotlab.workers.dev/clip
+It is one take of the running page. A script pressed the keys and moved the mouse, and the captions were added afterwards.
 
 This is a small proof for Round 1 of the Clone Hackathon: one idea from our plan, built in the stack the plan names. It is not a finale build, and none of its code goes into one. The issue tracker we studied is Linear. This repository contains none of Linear's code, text, logo or images.
 

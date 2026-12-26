@@ -35,6 +35,9 @@ export const Key = ({ children }: { children: ReactNode }) => (
   <kbd className="rounded border border-b-2 border-line bg-panel px-1.5 py-px font-mono text-[11.5px] whitespace-nowrap">{children}</kbd>
 );
 
+/** Every page of this build says what it is. `index.html` holds the same line for the time before the script runs. */
+export const BuildLabel = () => <p data-label className="mb-3 inline-block rounded-full border border-line bg-panel px-3 py-1 text-[13px] leading-[18px] font-medium text-mut">Clone Hackathon build, educational</p>;
+
 const SHAPE = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-control px-4 text-[15px] font-medium whitespace-nowrap transition-colors disabled:opacity-60';
 export const button = {
   main: `${SHAPE} bg-ink text-white hover:bg-[#2c323b]`,

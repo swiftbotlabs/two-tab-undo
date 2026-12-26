@@ -1,5 +1,5 @@
 import { useRef, useState, type ReactNode } from 'react';
-import { button, StatusMark, TabName, Key } from './parts';
+import { BuildLabel, button, StatusMark, TabName, Key } from './parts';
 import type { Status } from './core';
 import { checkRandomHistories, type Report } from './random';
 import { order, ready, until, type Shown } from './remote';
@@ -67,6 +67,7 @@ export function Page() {
   return (
     <div className="mx-auto max-w-[1120px] px-4 pt-5 pb-10 sm:px-6 sm:pt-8">
       <main>
+        <BuildLabel />
         <h1 className="max-w-[20ch] text-[28px] leading-[1.1] font-semibold tracking-[-0.025em] text-balance sm:max-w-none sm:text-[40px]">Undo that keeps the other tab's work</h1>
         <p className="mt-2.5 max-w-[62ch] text-[15.5px] leading-[1.5] text-mut sm:mt-3 sm:text-[17px]">
           Two tabs change the same three issues. Then one of them presses undo. Only its own change should go back.
@@ -185,6 +186,7 @@ export function Foot() {
       <p>Round 1 proof of one idea in our Clone Hackathon plan. Not a finale build. By <a className={L} href="https://github.com/swiftbotlabs">Swift Bot Labs</a>, made with Claude Code.</p>
       <p className="mt-1 flex flex-wrap gap-x-5">
         <a className={L} href="https://github.com/swiftbotlabs/two-tab-undo">Code and tests</a>
+        <a className={L} href="clip">The test on video (1 min)</a>
         <a className={L} href="plan.pdf">The plan (PDF)</a>
         <a className={L} href="https://stealmas.netlify.app">Stealmas</a>
         <a className={L} href="https://dresscode.swiftbotlab.workers.dev">Dresscode</a>
